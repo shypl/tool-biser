@@ -1,5 +1,5 @@
 plugins {
-	kotlin("jvm") version "2.2.10"
+	kotlin("jvm") version "2.3.0"
 	id("java-library")
 	id("maven-publish")
 	id("nebula.release") version "19.0.10"
@@ -20,9 +20,9 @@ repositories {
 }
 
 dependencies {
-	implementation("org.shypl.tool:tool-lang:1.0.0")
-	implementation("org.shypl.tool:tool-utils:1.0.0")
-	implementation("org.shypl.tool:tool-io:1.0.0")
+	implementation("org.shypl.tool:tool-lang:1.0.1")
+	implementation("org.shypl.tool:tool-utils:1.2.2")
+	implementation("org.shypl.tool:tool-io:1.0.1")
 	testImplementation(kotlin("test"))
 }
 
