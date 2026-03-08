@@ -1,7 +1,6 @@
 package org.shypl.tool.biser
 
 import org.shypl.tool.io.OutputByteBuffer
-import kotlin.jvm.Volatile
 
 class ByteBufferBiserWriter(@Volatile var buffer: OutputByteBuffer) : AbstractBiserWriter() {
 	
@@ -38,31 +37,8 @@ class ByteBufferBiserWriter(@Volatile var buffer: OutputByteBuffer) : AbstractBi
 			writeInt(0)
 		}
 		else {
-			val view = buffer.arrayView
-			if (view == null) {
-				val bytes = value.encodeToByteArray()
-				writeByteArray(bytes)
-			}
-			else {
-				buffer.ensureWrite(value.length * 4 + 5)
-				
-				val array = view.array
-				val index = view.writerIndex
-				
-				val size = value.encodeToUtf8ByteArray(array, index)
-				
-				val shift = when {
-					size < 128       -> 1
-					size < 16512     -> 2
-					size < 2113664   -> 3
-					size < 471875712 -> 4
-					else             -> 5
-				}
-				array.copyInto(array, index + shift, index, index + size)
-				writeInt(size)
-				
-				buffer.skipWrite(size)
-			}
+			val bytes = value.encodeToByteArray()
+			writeByteArray(bytes)
 		}
 	}
 	

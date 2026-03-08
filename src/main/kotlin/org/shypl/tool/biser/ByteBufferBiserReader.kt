@@ -2,6 +2,7 @@ package org.shypl.tool.biser
 
 import org.shypl.tool.io.InputByteBuffer
 import org.shypl.tool.io.readArray
+import java.nio.charset.StandardCharsets
 import kotlin.jvm.Volatile
 
 class ByteBufferBiserReader(@Volatile var buffer: InputByteBuffer) : AbstractBiserReader() {
@@ -39,7 +40,7 @@ class ByteBufferBiserReader(@Volatile var buffer: InputByteBuffer) : AbstractBis
 			return bytes.decodeToString()
 		}
 		
-		val value = view.array.decodeToUtf8String(view.readerIndex, size)
+		val value = String(view.array, view.readerIndex, size, StandardCharsets.UTF_8)
 		buffer.skipRead(size)
 		return value
 	}

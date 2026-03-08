@@ -2,7 +2,7 @@ package org.shypl.tool.biser
 
 import org.shypl.tool.lang.EMPTY_BOOLEAN_ARRAY
 import org.shypl.tool.lang.EMPTY_BYTE_ARRAY
-import org.shypl.tool.lang.EMPTY_DOUBlE_ARRAY
+import org.shypl.tool.lang.EMPTY_DOUBLE_ARRAY
 import org.shypl.tool.lang.EMPTY_INT_ARRAY
 import org.shypl.tool.lang.EMPTY_LONG_ARRAY
 import org.shypl.tool.lang.toHexString
@@ -293,7 +293,7 @@ abstract class AbstractBiserReader : BiserReader {
 		if (size < 0)
 			throw BiserReadNegativeSizeException(size)
 		
-		val map = HashMap<K, V>(size)
+		val map = HashMap<K, V>(size, 1f)
 		
 		repeat(size) {
 			map[keyDecoder()] = valueDecoder()
@@ -374,7 +374,7 @@ abstract class AbstractBiserReader : BiserReader {
 	
 	private fun readDoubleArray(size: Int): DoubleArray {
 		if (size == 0)
-			return EMPTY_DOUBlE_ARRAY
+			return EMPTY_DOUBLE_ARRAY
 		if (size < 0)
 			throw BiserReadNegativeSizeException(size)
 		
