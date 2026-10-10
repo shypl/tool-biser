@@ -1,5 +1,5 @@
 plugins {
-	kotlin("jvm") version "2.3.0"
+	kotlin("jvm") version "2.4.21"
 	id("java-library")
 	id("maven-publish")
 	id("nebula.release") version "19.0.10"
@@ -8,21 +8,19 @@ plugins {
 group = "org.shypl.tool"
 
 kotlin {
-	jvmToolchain(21)
+	jvmToolchain(25)
 }
 
 repositories {
 	mavenCentral()
-	maven("https://maven.pkg.github.com/shypl/packages").credentials {
-		username = ""
-		password = project.property("shypl.gpr.key") as String
-	}
+	mavenLocal()
+	maven("https://nexus.capjack.ru/repository/maven/")
 }
 
 dependencies {
-	implementation("org.shypl.tool:tool-lang:1.0.1")
-	implementation("org.shypl.tool:tool-utils:1.2.2")
-	implementation("org.shypl.tool:tool-io:1.0.1")
+	implementation("org.shypl.tool:tool-lang:2.0.0-SNAPSHOT")
+	implementation("org.shypl.tool:tool-utils:2.0.0-SNAPSHOT")
+	implementation("org.shypl.tool:tool-io:2.0.0-SNAPSHOT")
 	testImplementation(kotlin("test"))
 }
 
@@ -34,12 +32,20 @@ publishing {
 	publications.create<MavenPublication>("Library") {
 		from(components["java"])
 	}
-	repositories.maven("https://maven.pkg.github.com/shypl/packages").credentials {
-		username = project.property("shypl.gpr.user") as String
-		password = project.property("shypl.gpr.key") as String
+	val shyplMavenUrl = providers.gradleProperty("shyplMavenUrl")
+	if (shyplMavenUrl.isPresent) {
+		repositories.maven {
+			name = "shyplMaven"
+			url = uri(shyplMavenUrl.get())
+			credentials(PasswordCredentials::class)
+		}
 	}
 }
 
 tasks.release {
-	finalizedBy(tasks.publish)
+	dependsOn(tasks.publish)
+}
+
+tasks.withType<PublishToMavenRepository>().configureEach {
+	mustRunAfter(tasks.build, tasks.named("prepare"))
 }
