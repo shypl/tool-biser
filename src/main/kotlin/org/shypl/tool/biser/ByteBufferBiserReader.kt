@@ -1,17 +1,19 @@
 package org.shypl.tool.biser
 
+import org.shypl.tool.io.BufferUnderflowException
 import org.shypl.tool.io.InputByteBuffer
 import org.shypl.tool.io.readArray
-import java.nio.charset.StandardCharsets
-import kotlin.jvm.Volatile
 
-class ByteBufferBiserReader(@Volatile var buffer: InputByteBuffer) : AbstractBiserReader() {
+class ByteBufferBiserReader(var buffer: InputByteBuffer) : AbstractBiserReader() {
+	override val readableSize: Int
+		get() = buffer.readableSize
+	
 	override fun readByte(): Byte {
-		return buffer.readByte()
+		return wrapUnderflow { buffer.readByte() }
 	}
 	
 	override fun readByteArray(target: ByteArray, offset: Int, size: Int) {
-		return buffer.readToArray(target, offset, size)
+		wrapUnderflow { buffer.readToArray(target, offset, size) }
 	}
 	
 	override fun readString(): String {
@@ -25,7 +27,7 @@ class ByteBufferBiserReader(@Volatile var buffer: InputByteBuffer) : AbstractBis
 	}
 	
 	override fun readToMemory(size: Int) {
-		buffer.readToArray(memory, 0, size)
+		wrapUnderflow { buffer.readToArray(memory, 0, size) }
 	}
 	
 	private fun readString(size: Int): String {
@@ -34,15 +36,27 @@ class ByteBufferBiserReader(@Volatile var buffer: InputByteBuffer) : AbstractBis
 		if (size < 0)
 			throw BiserReadNegativeSizeException(size)
 		
+		val buffer = buffer
+		if (!buffer.isReadable(size))
+			throw BiserReadUnderflowException(size.toLong(), buffer.readableSize)
+		
 		val view = buffer.arrayView
 		if (view == null) {
 			val bytes = buffer.readArray(size)
-			return bytes.decodeToString()
+			return decodeUtf8(bytes, 0, size)
 		}
 		
-		val value = String(view.array, view.readerIndex, size, StandardCharsets.UTF_8)
+		val value = decodeUtf8(view.array, view.readerIndex, size)
 		buffer.skipRead(size)
 		return value
 	}
+	
+	private inline fun <T> wrapUnderflow(block: () -> T): T {
+		try {
+			return block()
+		}
+		catch (e: BufferUnderflowException) {
+			throw BiserReadUnderflowException(e.message ?: "Not enough data to read", e)
+		}
+	}
 }
-

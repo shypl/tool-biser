@@ -1,22 +1,30 @@
 package org.shypl.tool.biser
 
 import org.shypl.tool.io.ArrayByteBuffer
-import org.shypl.tool.io.readArray
 import kotlin.jvm.JvmName
 
 inline fun encodeBiser(block: BiserWriter.() -> Unit): ByteArray {
 	val buffer = ArrayByteBuffer()
 	val writer = ByteBufferBiserWriter(buffer)
 	writer.block()
-	return buffer.readArray()
+	val array = buffer.array
+	val size = buffer.writerIndex
+	return if (array.size == size) array else array.copyOf(size)
 }
 
+/**
+ * Данные должны быть прочитаны полностью, иначе бросается [BiserReadTrailingDataException].
+ */
 inline fun <T> decodeBiser(bytes: ByteArray, block: BiserReader.() -> T): T {
-	val buffer = ArrayByteBuffer(bytes)
+	val buffer = ArrayByteBuffer(0)
+	buffer.array = bytes
 	val reader = ByteBufferBiserReader(buffer)
-	return reader.block()
+	val result = reader.block()
+	if (buffer.readable) {
+		throw BiserReadTrailingDataException(buffer.readableSize)
+	}
+	return result
 }
-
 
 @JvmName("decodeBiserNullable")
 inline fun <T> decodeBiser(bytes: ByteArray?, block: BiserReader.() -> T): T? {
@@ -32,8 +40,9 @@ fun BiserReader.readLongList(): List<Long> {
 }
 
 fun BiserWriter.writeIntList(list: Collection<Int>) {
-	return writeList(list, Encoders.INT)
+	writeList(list, Encoders.INT)
 }
+
 fun BiserWriter.writeLongList(list: Collection<Long>) {
-	return writeList(list, Encoders.LONG)
+	writeList(list, Encoders.LONG)
 }

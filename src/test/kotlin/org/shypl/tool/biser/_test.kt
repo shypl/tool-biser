@@ -1,41 +1,31 @@
 package org.shypl.tool.biser
 
+import org.shypl.tool.io.ArrayByteBuffer
+import org.shypl.tool.io.InputByteBuffer
 import kotlin.test.assertEquals
 
 fun bytes(vararg b: Int): ByteArray {
 	return b.map { it.toByte() }.toByteArray()
 }
 
-fun assertPrimitiveArrayEquals(expected: BooleanArray, actual: BooleanArray) {
-	assertEquals(expected.size, actual.size, "Size")
-	assertEquals(expected.joinToString { it.hex() }, actual.joinToString { it.hex() })
+fun ByteArray.hex(): String {
+	return joinToString(" ") { it.toInt().and(0xFF).toString(16).padStart(2, '0') }
 }
 
-fun assertPrimitiveArrayEquals(expected: ByteArray, actual: ByteArray) {
-	assertEquals(expected.size, actual.size, "Size")
-	assertEquals(expected.joinToString { it.hex() }, actual.joinToString { it.hex() })
+fun assertBytes(expected: ByteArray, actual: ByteArray, message: String? = null) {
+	assertEquals(expected.hex(), actual.hex(), message)
 }
 
-fun assertPrimitiveArrayEquals(expected: IntArray, actual: IntArray) {
-	assertEquals(expected.size, actual.size, "Size")
-	assertEquals(expected.joinToString { it.hex() }, actual.joinToString { it.hex() })
+/**
+ * Буфер без [InputByteBuffer.arrayView], чтобы проверить чтение через копирование.
+ */
+fun noViewBuffer(bytes: ByteArray): InputByteBuffer {
+	return object : InputByteBuffer by ArrayByteBuffer(bytes) {
+		override val arrayView: InputByteBuffer.ArrayView?
+			get() = null
+	}
 }
 
-fun assertPrimitiveArrayEquals(expected: LongArray, actual: LongArray) {
-	assertEquals(expected.size, actual.size, "Size")
-	assertEquals(expected.joinToString { it.hex() }, actual.joinToString { it.hex() })
-}
-
-fun assertPrimitiveArrayEquals(expected: DoubleArray, actual: DoubleArray) {
-	assertEquals(expected.size, actual.size, "Size")
-	assertEquals(expected.joinToString { it.hex() }, actual.joinToString { it.hex() })
-}
-
-
-fun Boolean.hex(): String {
-	return if (this) "01" else "00"
-}
-
-fun Number.hex(): String {
-	return toInt().and(0xFF).toString(16).padStart(2, '0')
+fun <T> roundTrip(value: T, encoder: Encoder<T>, decoder: Decoder<T>): T {
+	return decodeBiser(encodeBiser { write(value, encoder) }) { read(decoder) }
 }

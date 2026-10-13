@@ -1,6 +1,6 @@
 package org.shypl.tool.biser
 
-import java.time.ZonedDateTime
+import kotlin.time.Instant
 
 interface BiserReader {
 	fun readBoolean(): Boolean
@@ -40,9 +40,9 @@ interface BiserReader {
 	
 	fun readStringNullable(): String?
 	
-	fun readDateTime(): ZonedDateTime
+	fun readDateTime(): Instant
 	
-	fun readDateTimeNullable(): ZonedDateTime?
+	fun readDateTimeNullable(): Instant?
 	
 	
 	fun <E> readList(decoder: Decoder<E>): List<E>
@@ -57,5 +57,5 @@ interface BiserReader {
 	
 	fun <E> read(decoder: Decoder<E>): E
 	
-	fun readIterate(decoder: (index: Int) -> Unit): Int
+	fun readIterate(action: (index: Int) -> Unit): Int
 }

@@ -19,8 +19,7 @@ repositories {
 
 dependencies {
 	implementation("org.shypl.tool:tool-lang:2.0.0-SNAPSHOT")
-	implementation("org.shypl.tool:tool-utils:2.0.0-SNAPSHOT")
-	implementation("org.shypl.tool:tool-io:2.0.0-SNAPSHOT")
+	api("org.shypl.tool:tool-io:2.0.0-SNAPSHOT")
 	testImplementation(kotlin("test"))
 }
 

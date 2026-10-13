@@ -1,6 +1,6 @@
 package org.shypl.tool.biser
 
-import java.time.ZonedDateTime
+import kotlin.time.Instant
 
 abstract class AbstractBiserWriter : BiserWriter {
 	private val memory = ByteArray(9)
@@ -112,99 +112,54 @@ abstract class AbstractBiserWriter : BiserWriter {
 		writeByteArrayRaw(memory, 8)
 	}
 	
-	@Suppress("DuplicatedCode")
 	override fun writeBooleanArray(value: BooleanArray, offset: Int, size: Int) {
-		require(size >= 0 && value.size >= offset + size)
+		checkWriteRange(value.size, offset, size)
 		
-		var s = size
-		writeInt(s)
-		if (s != 0) {
-			s /= 8
-			if (value.size % 8 != 0) {
-				s += 1
-			}
-			
-			val bytes = if (s <= memory.size) memory else ByteArray(s)
-			var byte = 0
-			var bit = 0
-			var i = 0
-			
-			repeat(size) {
-				val v = value[offset + it]
-				if (v) {
-					byte = byte or (1 shl bit)
-				}
-				if (++bit == 8) {
-					bytes[i++] = byte
-					bit = 0
-					byte = 0
-				}
-			}
-			
-			if (bit != 0) {
-				bytes[i] = byte
-			}
-			
-			writeByteArrayRaw(bytes, s)
-		}
+		writeInt(size)
+		writeBooleans(size) { value[offset + it] }
 	}
 	
 	override fun writeByteArray(value: ByteArray, offset: Int, size: Int) {
-		require(size >= 0 && value.size >= offset + size)
+		checkWriteRange(value.size, offset, size)
 		
 		writeInt(size)
 		writeByteArrayRaw(value, offset, size)
 	}
 	
 	override fun writeIntArray(value: IntArray, offset: Int, size: Int) {
-		require(size >= 0 && value.size >= offset + size)
+		checkWriteRange(value.size, offset, size)
 		
-		writeInt(value.size)
+		writeInt(size)
 		repeat(size) {
 			writeInt(value[offset + it])
 		}
 	}
 	
 	override fun writeLongArray(value: LongArray, offset: Int, size: Int) {
-		require(size >= 0 && value.size >= offset + size)
+		checkWriteRange(value.size, offset, size)
 		
-		writeInt(value.size)
+		writeInt(size)
 		repeat(size) {
 			writeLong(value[offset + it])
 		}
 	}
 	
 	override fun writeDoubleArray(value: DoubleArray, offset: Int, size: Int) {
-		require(size >= 0 && value.size >= offset + size)
+		checkWriteRange(value.size, offset, size)
 		
 		writeInt(size)
-		
-		if (size != 0) {
-			val arr = ByteArray(size * 8)
-			var s = offset
-			var b = 0
-			while (s < size) {
-				val v = value[s++].toRawBits()
-				arr[b] = v ushr 56
-				arr[b + 1] = v ushr 48
-				arr[b + 2] = v ushr 40
-				arr[b + 3] = v ushr 32
-				arr[b + 4] = v ushr 24
-				arr[b + 5] = v ushr 16
-				arr[b + 6] = v ushr 8
-				arr[b + 7] = v
-				b += 8
-			}
-			writeByteArrayRaw(arr, arr.size)
+		repeat(size) {
+			writeDouble(value[offset + it])
 		}
 	}
 	
 	override fun <E> writeList(value: Collection<E>, encoder: Encoder<E>) {
-		writeInt(value.size)
+		val size = value.size
+		writeInt(size)
 		
-		if (encoder === Encoders.BOOLEAN) {
-			@Suppress("UNCHECKED_CAST")
-			writeBooleanList(value as List<Boolean>)
+		if (Encoders.BOOLEAN == encoder) {
+			val iterator = value.iterator()
+			writeBooleans(size) { iterator.next() as Boolean }
 		}
 		else {
 			value.forEach { encoder(this, it) }
@@ -212,8 +167,15 @@ abstract class AbstractBiserWriter : BiserWriter {
 	}
 	
 	override fun <E> writeList(value: Array<E>, encoder: Encoder<E>) {
-		writeInt(value.size)
-		value.forEach { encoder(this, it) }
+		val size = value.size
+		writeInt(size)
+		
+		if (Encoders.BOOLEAN == encoder) {
+			writeBooleans(size) { value[it] as Boolean }
+		}
+		else {
+			value.forEach { encoder(this, it) }
+		}
 	}
 	
 	override fun <K, V> writeMap(value: Map<K, V>, keyEncoder: Encoder<K>, valueEncoder: Encoder<V>) {
@@ -225,61 +187,58 @@ abstract class AbstractBiserWriter : BiserWriter {
 		}
 	}
 	
-	@Suppress("DuplicatedCode")
-	private fun writeBooleanList(value: List<Boolean>) {
-		var size = value.size
-		writeInt(size)
-		if (size != 0) {
-			size /= 8
-			if (value.size % 8 != 0) {
-				size += 1
-			}
-			
-			val bytes = ByteArray(size)
-			var byte = 0
-			var bit = 0
-			var i = 0
-			
-			for (v in value) {
-				if (v) {
-					byte = byte or (1 shl bit)
-				}
-				if (++bit == 8) {
-					bytes[i++] = byte
-					bit = 0
-					byte = 0
-				}
-			}
-			
-			if (bit != 0) {
-				bytes[i] = byte
-			}
-			
-			writeByteArrayRaw(bytes, size)
-		}
-	}
-	
 	override fun <T> write(value: T, encoder: Encoder<T>) {
 		encoder(value)
 	}
 	
-	private fun writeByteArrayRaw(array: ByteArray, size: Int) {
-		writeByteArrayRaw(array, 0, size)
+	override fun writeDateTime(value: Instant) {
+		writeLong(value.epochSeconds)
 	}
 	
-	protected abstract fun writeByteArrayRaw(array: ByteArray, offset: Int, size: Int)
-	
-	override fun writeDateTime(value: ZonedDateTime) {
-		writeLong(value.toEpochSecond())
-	}
-	
-	override fun writeDateTimeNullable(value: ZonedDateTime?) {
+	override fun writeDateTimeNullable(value: Instant?) {
 		if (value == null) {
 			writeBoolean(false)
 		}
 		else {
 			writeBoolean(true)
 			writeDateTime(value)
+		}
+	}
+	
+	protected abstract fun writeByteArrayRaw(array: ByteArray, offset: Int, size: Int)
+	
+	private fun writeByteArrayRaw(array: ByteArray, size: Int) {
+		writeByteArrayRaw(array, 0, size)
+	}
+	
+	/**
+	 * Пакует значения по 8 в байт, младший бит первый. Неиспользуемые биты последнего байта нулевые.
+	 */
+	private inline fun writeBooleans(size: Int, value: (index: Int) -> Boolean) {
+		var byte = 0
+		var bit = 0
+		var i = 0
+		
+		repeat(size) {
+			if (value(it)) {
+				byte = byte or (1 shl bit)
+			}
+			if (++bit == 8) {
+				memory[i++] = byte
+				bit = 0
+				byte = 0
+				if (i == memory.size) {
+					writeByteArrayRaw(memory, i)
+					i = 0
+				}
+			}
+		}
+		
+		if (bit != 0) {
+			memory[i++] = byte
+		}
+		if (i != 0) {
+			writeByteArrayRaw(memory, i)
 		}
 	}
 }

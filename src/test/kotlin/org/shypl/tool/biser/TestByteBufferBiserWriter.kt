@@ -1,7 +1,5 @@
 package org.shypl.tool.biser
 
-import org.shypl.tool.io.ArrayByteBuffer
-import org.shypl.tool.io.readArray
 import kotlin.test.Test
 
 class TestByteBufferBiserWriter {
@@ -66,46 +64,47 @@ class TestByteBufferBiserWriter {
 	}
 	
 	@Test
+	fun writeDateTime() {
+		write(Encoders.DATE_TIME, DataPairs.dateTime)
+	}
+	
+	@Test
+	fun writeDateTimeNullable() {
+		write(Encoders.DATE_TIME_NULLABLE, DataPairs.dateTimeNullable)
+	}
+	
+	@Test
 	fun writeList() {
-		write(
-			Encoders.forList(Encoders.STRING),
-			DataPairs.listString
-		)
+		write(Encoders.forList(Encoders.STRING), DataPairs.listString)
+	}
+	
+	@Test
+	fun writeListPrimitives() {
+		write(Encoders.forList(Encoders.BOOLEAN), DataPairs.listBoolean)
+		write(Encoders.forList(Encoders.BYTE), DataPairs.listByte)
+		write(Encoders.forList(Encoders.INT), DataPairs.listInt)
+		write(Encoders.forList(Encoders.LONG), DataPairs.listLong)
+		write(Encoders.forList(Encoders.DOUBLE), DataPairs.listDouble)
 	}
 	
 	@Test
 	fun writeListList() {
-		write(
-			Encoders.forList(Encoders.forList(Encoders.INT)),
-			DataPairs.listListInt
-		)
+		write(Encoders.forList(Encoders.forList(Encoders.INT)), DataPairs.listListInt)
 	}
 	
 	@Test
 	fun writeListArray() {
-		write(
-			Encoders.forList(Encoders.INT_ARRAY),
-			DataPairs.listIntArray
-		)
+		write(Encoders.forList(Encoders.INT_ARRAY), DataPairs.listIntArray)
 	}
 	
 	@Test
 	fun writeMap() {
-		write(
-			Encoders.forMap(Encoders.INT, Encoders.STRING),
-			DataPairs.map
-		)
+		write(Encoders.forMap(Encoders.INT, Encoders.STRING), DataPairs.map)
 	}
 	
 	private fun <T> write(encoder: Encoder<T>, pairs: List<Pair<T, ByteArray>>) {
-		val buffer = ArrayByteBuffer()
-		val writer = ByteBufferBiserWriter(buffer)
-		
 		for (pair in pairs) {
-			buffer.clear()
-			writer.write(pair.first, encoder)
-			assertPrimitiveArrayEquals(pair.second, buffer.readArray())
+			assertBytes(pair.second, encodeBiser { write(pair.first, encoder) }, "Value ${pair.first}")
 		}
 	}
-	
 }

@@ -1,6 +1,6 @@
 package org.shypl.tool.biser
 
-import java.time.ZonedDateTime
+import kotlin.time.Instant
 
 typealias Encoder<T> = BiserWriter.(T) -> Unit
 
@@ -20,8 +20,8 @@ object Encoders {
 	val STRING: Encoder<String> = BiserWriter::writeString
 	val STRING_NULLABLE: Encoder<String?> = BiserWriter::writeStringNullable
 	
-	val DATE_TIME: Encoder<ZonedDateTime> = BiserWriter::writeDateTime
-	val DATE_TIME_NULLABLE: Encoder<ZonedDateTime?> = BiserWriter::writeDateTimeNullable
+	val DATE_TIME: Encoder<Instant> = BiserWriter::writeDateTime
+	val DATE_TIME_NULLABLE: Encoder<Instant?> = BiserWriter::writeDateTimeNullable
 	
 	fun <E> forList(encoder: Encoder<E>): Encoder<List<E>> = { writeList(it, encoder) }
 	
