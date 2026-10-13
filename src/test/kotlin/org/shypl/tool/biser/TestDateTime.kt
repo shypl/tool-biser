@@ -11,16 +11,16 @@ class TestDateTime {
 	fun roundTrip() {
 		for (seconds in listOf(0L, 1L, -1L, 1_700_000_000L, -62_135_596_800L, 253_402_300_799L)) {
 			val value = Instant.fromEpochSeconds(seconds)
-			assertEquals(value, roundTrip(value, Encoders.DATE_TIME, Decoders.DATE_TIME))
-			assertEquals(value, roundTrip(value, Encoders.DATE_TIME_NULLABLE, Decoders.DATE_TIME_NULLABLE))
+			assertEquals(value, roundTrip(value, Encoders.DATETIME, Decoders.DATETIME))
+			assertEquals(value, roundTrip(value, Encoders.DATETIME_NULLABLE, Decoders.DATETIME_NULLABLE))
 		}
-		assertNull(roundTrip(null, Encoders.DATE_TIME_NULLABLE, Decoders.DATE_TIME_NULLABLE))
+		assertNull(roundTrip(null, Encoders.DATETIME_NULLABLE, Decoders.DATETIME_NULLABLE))
 	}
 	
 	@Test
 	fun fractionIsTruncated() {
-		assertEquals(Instant.fromEpochSeconds(1), roundTrip(Instant.fromEpochSeconds(1, 999_999_999), Encoders.DATE_TIME, Decoders.DATE_TIME))
-		assertEquals(Instant.fromEpochSeconds(-1), roundTrip(Instant.fromEpochSeconds(0, -1), Encoders.DATE_TIME, Decoders.DATE_TIME))
+		assertEquals(Instant.fromEpochSeconds(1), roundTrip(Instant.fromEpochSeconds(1, 999_999_999), Encoders.DATETIME, Decoders.DATETIME))
+		assertEquals(Instant.fromEpochSeconds(-1), roundTrip(Instant.fromEpochSeconds(0, -1), Encoders.DATETIME, Decoders.DATETIME))
 	}
 	
 	@Test

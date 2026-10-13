@@ -26,7 +26,7 @@ class TestErrors {
 			bytes(9, 0xFF) to Decoders.BOOLEAN_ARRAY,
 			bytes(2, 0x01, 0x41) to Decoders.forList(Decoders.STRING),
 			bytes(1, 0x01) to Decoders.forMap(Decoders.INT, Decoders.INT),
-			bytes(0x01) to Decoders.DATE_TIME_NULLABLE
+			bytes(0x01) to Decoders.DATETIME_NULLABLE
 		)
 		for ((data, decoder) in cases) {
 			assertFailsWith<BiserReadUnderflowException>(data.hex()) { decodeBiser(data) { decoder() } }

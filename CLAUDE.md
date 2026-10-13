@@ -10,8 +10,8 @@ Kotlin/JVM binary serializer (`org.shypl.tool.biser`) over `tool-io` buffers. Da
 - The format is shared with other biser implementations: never change the encoding of existing types.
 - `Int`/`Long` use a compact variable-length encoding tuned for small non-negative numbers; the `0xFE` prefix is followed by 4 bytes for `Int` and 8 bytes for `Long`, so the two are not interchangeable.
 - `writeDateTime` stores `Instant.epochSeconds` only (sub-second part is dropped).
-- `List<Boolean>` is bit-packed (LSB first, zero padding) only when the encoder/decoder equals `Encoders.BOOLEAN`/`Decoders.BOOLEAN` (checked with `==`, constant on the left); other encoders write one byte per element. Writer and reader must pick the format the same way for `Collection` and `Array` variants.
-- Strings are strict UTF-8: unpaired surrogates fail on write, malformed sequences fail on read. JDK fast path is used; the strict codec runs only when the string has surrogates (write) or the decoded string contains U+FFFD (read), because JDK silently substitutes `?`/U+FFFD.
+- `List<Boolean>` is bit-packed (LSB first; the writer pads with zeros, the reader ignores padding bits) only when the encoder/decoder equals `Encoders.BOOLEAN`/`Decoders.BOOLEAN` (checked with `==`, constant on the left); other encoders write one byte per element. Writer and reader must pick the format the same way for `Collection` and `Array` variants.
+- Strings use the native JDK UTF-8 codec for speed and never fail on broken characters: unpaired surrogates are written as `?`, malformed UTF-8 is read with U+FFFD. Byte-exact equality with other implementations for broken strings is not a goal.
 
 ## Conventions
 - Every error leaving biser is a `BiserException` (`BiserReadException`/`BiserWriteException` subtrees); `tool-io` buffer exceptions are wrapped in `ByteBufferBiser*`. No `require`/`check`.

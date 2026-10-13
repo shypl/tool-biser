@@ -4,6 +4,7 @@ import org.shypl.tool.io.ArrayByteBuffer
 import org.shypl.tool.io.DummyInputByteBuffer
 import org.shypl.tool.io.SubInputByteBuffer
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
@@ -29,26 +30,35 @@ class TestStrings {
 	
 	@Test
 	fun writeUnpairedSurrogate() {
-		for (value in listOf("\uD800", "a\uD800b", "a\uDC00", "\uDC00\uD800", "\uD83D\uDCA9\uD83D")) {
-			assertFailsWith<BiserWriteException>(value) { encodeBiser { writeString(value) } }
-			assertFailsWith<BiserWriteException>(value) { encodeBiser { writeStringNullable(value) } }
+		// JDK заменяет одиночные суррогаты на '?'
+		val cases = listOf(
+			"\uD800" to "?",
+			"a\uD800b" to "a?b",
+			"a\uDC00" to "a?",
+			"\uDC00\uD800" to "??",
+			"\uD83D\uDCA9\uD83D" to "\uD83D\uDCA9?"
+		)
+		for ((value, expected) in cases) {
+			assertEquals(expected, roundTrip(value, Encoders.STRING, Decoders.STRING), value)
+			assertEquals(expected, roundTrip(value, Encoders.STRING_NULLABLE, Decoders.STRING_NULLABLE), value)
 		}
 	}
 	
 	@Test
 	fun readMalformedUtf8() {
 		val malformed = listOf(
-			bytes(1, 0x80),
-			bytes(1, 0xFF),
-			bytes(2, 0xC3, 0x28),
-			bytes(2, 0xC0, 0x80),
-			bytes(3, 0xED, 0xA0, 0x80),
-			bytes(3, 0xE0, 0xA5),
-			bytes(4, 0xF8, 0x88, 0x80, 0x80)
+			bytes(0x80),
+			bytes(0xFF),
+			bytes(0xC3, 0x28),
+			bytes(0xC0, 0x80),
+			bytes(0xED, 0xA0, 0x80),
+			bytes(0xE0, 0xA5),
+			bytes(0xF8, 0x88, 0x80, 0x80)
 		)
-		for (data in malformed) {
-			assertFailsWith<BiserReadException>(data.hex()) { decodeBiser(data) { readString() } }
-			assertFailsWith<BiserReadException>(data.hex()) { ByteBufferBiserReader(noViewBuffer(data)).readString() }
+		for (utf8 in malformed) {
+			val data = encodeBiser { writeInt(utf8.size) } + utf8
+			assertContains(decodeBiser(data) { readString() }, '\uFFFD', message = utf8.hex())
+			assertContains(ByteBufferBiserReader(noViewBuffer(data)).readString(), '\uFFFD', message = utf8.hex())
 		}
 	}
 	

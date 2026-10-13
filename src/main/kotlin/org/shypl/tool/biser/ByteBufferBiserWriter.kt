@@ -42,7 +42,7 @@ class ByteBufferBiserWriter(var buffer: OutputByteBuffer) : AbstractBiserWriter(
 			writeInt(0)
 		}
 		else {
-			val bytes = value.encodeUtf8()
+			val bytes = value.encodeToByteArray()
 			writeByteArray(bytes)
 		}
 	}

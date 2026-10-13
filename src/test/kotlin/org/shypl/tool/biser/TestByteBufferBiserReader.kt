@@ -69,12 +69,12 @@ class TestByteBufferBiserReader {
 	
 	@Test
 	fun readDateTime() {
-		read(Decoders.DATE_TIME, DataPairs.dateTime)
+		read(Decoders.DATETIME, DataPairs.dateTime)
 	}
 	
 	@Test
 	fun readDateTimeNullable() {
-		read(Decoders.DATE_TIME_NULLABLE, DataPairs.dateTimeNullable)
+		read(Decoders.DATETIME_NULLABLE, DataPairs.dateTimeNullable)
 	}
 	
 	@Test

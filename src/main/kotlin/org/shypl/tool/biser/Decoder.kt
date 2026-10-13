@@ -20,8 +20,8 @@ object Decoders {
 	val STRING: Decoder<String> = BiserReader::readString
 	val STRING_NULLABLE: Decoder<String?> = BiserReader::readStringNullable
 	
-	val DATE_TIME: Decoder<Instant> = BiserReader::readDateTime
-	val DATE_TIME_NULLABLE: Decoder<Instant?> = BiserReader::readDateTimeNullable
+	val DATETIME: Decoder<Instant> = BiserReader::readDateTime
+	val DATETIME_NULLABLE: Decoder<Instant?> = BiserReader::readDateTimeNullable
 	
 	fun <E> forList(decoder: Decoder<E>): Decoder<List<E>> = { readList(decoder) }
 	

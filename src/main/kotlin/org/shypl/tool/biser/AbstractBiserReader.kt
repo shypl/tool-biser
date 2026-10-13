@@ -358,9 +358,6 @@ abstract class AbstractBiserReader : BiserReader {
 			val m = 1 shl bit
 			target[offset + it] = byte and m == m
 		}
-		
-		if (byte ushr (bit + 1) != 0)
-			throw BiserReadException("Illegal boolean array padding (0x${byte.toByte().toHexString()})")
 	}
 	
 	private fun readIntArray(target: IntArray, offset: Int, size: Int) {

@@ -20,8 +20,8 @@ object Encoders {
 	val STRING: Encoder<String> = BiserWriter::writeString
 	val STRING_NULLABLE: Encoder<String?> = BiserWriter::writeStringNullable
 	
-	val DATE_TIME: Encoder<Instant> = BiserWriter::writeDateTime
-	val DATE_TIME_NULLABLE: Encoder<Instant?> = BiserWriter::writeDateTimeNullable
+	val DATETIME: Encoder<Instant> = BiserWriter::writeDateTime
+	val DATETIME_NULLABLE: Encoder<Instant?> = BiserWriter::writeDateTimeNullable
 	
 	fun <E> forList(encoder: Encoder<E>): Encoder<List<E>> = { writeList(it, encoder) }
 	

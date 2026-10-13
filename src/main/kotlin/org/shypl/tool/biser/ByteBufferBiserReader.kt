@@ -43,10 +43,10 @@ class ByteBufferBiserReader(var buffer: InputByteBuffer) : AbstractBiserReader()
 		val view = buffer.arrayView
 		if (view == null) {
 			val bytes = buffer.readArray(size)
-			return decodeUtf8(bytes, 0, size)
+			return String(bytes, Charsets.UTF_8)
 		}
 		
-		val value = decodeUtf8(view.array, view.readerIndex, size)
+		val value = String(view.array, view.readerIndex, size, Charsets.UTF_8)
 		buffer.skipRead(size)
 		return value
 	}

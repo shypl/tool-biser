@@ -65,12 +65,12 @@ class TestByteBufferBiserWriter {
 	
 	@Test
 	fun writeDateTime() {
-		write(Encoders.DATE_TIME, DataPairs.dateTime)
+		write(Encoders.DATETIME, DataPairs.dateTime)
 	}
 	
 	@Test
 	fun writeDateTimeNullable() {
-		write(Encoders.DATE_TIME_NULLABLE, DataPairs.dateTimeNullable)
+		write(Encoders.DATETIME_NULLABLE, DataPairs.dateTimeNullable)
 	}
 	
 	@Test

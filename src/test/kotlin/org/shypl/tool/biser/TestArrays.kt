@@ -62,11 +62,12 @@ class TestArrays {
 		assertContentEquals(booleanArrayOf(true), decodeBiser(bytes(1, 0x01)) { readBooleanArray() })
 		assertContentEquals(BooleanArray(8) { true }, decodeBiser(bytes(8, 0xFF)) { readBooleanArray() })
 		
-		assertFailsWith<BiserReadException> { decodeBiser(bytes(1, 0x03)) { readBooleanArray() } }
-		assertFailsWith<BiserReadException> { decodeBiser(bytes(3, 0x80)) { readBooleanArray() } }
-		assertFailsWith<BiserReadException> { decodeBiser(bytes(9, 0xFF, 0x02)) { readBooleanArray() } }
-		assertFailsWith<BiserReadException> { decodeBiser(bytes(1, 0x03)) { readBooleanArray(BooleanArray(1)) } }
-		assertFailsWith<BiserReadException> { decodeBiser(bytes(1, 0x03)) { readList(Decoders.BOOLEAN) } }
+		
+		// ненулевые биты дополнения игнорируются
+		assertContentEquals(booleanArrayOf(true), decodeBiser(bytes(1, 0x03)) { readBooleanArray() })
+		assertContentEquals(BooleanArray(3), decodeBiser(bytes(3, 0x80)) { readBooleanArray() })
+		assertContentEquals(BooleanArray(9) { it < 8 }, decodeBiser(bytes(9, 0xFF, 0x02)) { readBooleanArray() })
+		assertEquals(listOf(true), decodeBiser(bytes(1, 0x03)) { readList(Decoders.BOOLEAN) })
 	}
 	
 	@Test
