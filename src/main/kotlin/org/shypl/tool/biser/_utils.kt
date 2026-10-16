@@ -39,6 +39,20 @@ fun BiserReader.readLongList(): List<Long> {
 	return readList(Decoders.LONG)
 }
 
+/**
+ * Reads a list into a new mutable one: [BiserReader.readList] may return a read-only list.
+ */
+fun <E> BiserReader.readMutableList(decoder: Decoder<E>): MutableList<E> {
+	return ArrayList<E>().also { readList(it, decoder) }
+}
+
+/**
+ * Reads a map into a new mutable one: [BiserReader.readMap] may return a read-only map.
+ */
+fun <K, V> BiserReader.readMutableMap(keyDecoder: Decoder<K>, valueDecoder: Decoder<V>): MutableMap<K, V> {
+	return HashMap<K, V>().also { readMap(it, keyDecoder, valueDecoder) }
+}
+
 fun BiserWriter.writeIntList(list: Collection<Int>) {
 	writeList(list, Encoders.INT)
 }

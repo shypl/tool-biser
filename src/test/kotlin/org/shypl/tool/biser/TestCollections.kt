@@ -136,6 +136,20 @@ class TestCollections {
 	}
 	
 	@Test
+	fun mutableCollections() {
+		val bytes = encodeBiser {
+			writeList(listOf(1, 2), Encoders.INT)
+			writeList(emptyList(), Encoders.INT)
+			writeMap(mapOf("a" to 1), Encoders.STRING, Encoders.INT)
+		}
+		decodeBiser(bytes) {
+			assertEquals(mutableListOf(1, 2, 3), readMutableList(Decoders.INT).apply { add(3) })
+			assertEquals(mutableListOf(3), readMutableList(Decoders.INT).apply { add(3) })
+			assertEquals(mutableMapOf("a" to 1, "b" to 2), readMutableMap(Decoders.STRING, Decoders.INT).apply { put("b", 2) })
+		}
+	}
+	
+	@Test
 	fun emptyCollections() {
 		decodeBiser(bytes(0, 0, 0, 0)) {
 			assertIs<List<*>>(readList(Decoders.BOOLEAN)).also { assertEquals(0, it.size) }

@@ -19,4 +19,4 @@ Kotlin/JVM binary serializer (`org.shypl.tool.biser`) over `tool-io` buffers. Da
 - Sizes come from the network: check `readableSize` before allocating arrays (exact minimum byte count per element type), cap preallocation of generic lists/maps by `readableSize`.
 - `ensureWrite` hints in `ByteBufferBiserWriter` use the minimal estimate (1 byte per number) on purpose.
 - `decodeBiser` requires all bytes to be consumed.
-- Primitive lists from `readList` are read-only `tool-lang` `*ArrayList`, never `Mutable*ArrayList`.
+- Primitive lists from `readList` are read-only `tool-lang` `*ArrayList`, never `Mutable*ArrayList`. A reader that needs mutable collections uses `readMutableList`/`readMutableMap` (`_utils.kt`), which read into new ones.
