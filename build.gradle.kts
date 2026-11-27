@@ -18,8 +18,8 @@ repositories {
 }
 
 dependencies {
-	implementation("org.shypl.tool:tool-lang:2.0.0-SNAPSHOT")
-	api("org.shypl.tool:tool-io:2.0.0-SNAPSHOT")
+	implementation("org.shypl.tool:tool-lang:2.0.0")
+	api("org.shypl.tool:tool-io:2.0.0")
 	testImplementation(kotlin("test"))
 }
 
@@ -31,13 +31,10 @@ publishing {
 	publications.create<MavenPublication>("Library") {
 		from(components["java"])
 	}
-	val shyplMavenUrl = providers.gradleProperty("shyplMavenUrl")
-	if (shyplMavenUrl.isPresent) {
-		repositories.maven {
-			name = "shyplMaven"
-			url = uri(shyplMavenUrl.get())
-			credentials(PasswordCredentials::class)
-		}
+	repositories.maven {
+		name = "shyplMaven"
+		setUrl(providers.gradleProperty("shyplMavenUrl"))
+		credentials(PasswordCredentials::class)
 	}
 }
 
